@@ -19,7 +19,7 @@ use File::ShareDir 'dist_dir';
 require Exporter;
 require Ponomar::JDate;
 use vars qw (@ISA @EXPORT_OK %EXPORT_TAGS @EXPORT $VERSION $basepath);
-use constant DATAPATH => '/home/ponomar0/git/ponomar/Ponomar/languages/'; # THIS IS THE ALTERNATIVE DATA PATH IF YOU'RE NOT USING FILE::SHAREDIR
+use constant DATAPATH => '/home/sasha/Documents/ponomar/Ponomar/languages/'; # THIS IS THE ALTERNATIVE DATA PATH IF YOU'RE NOT USING FILE::SHAREDIR
 
 ## $basepath IS THE PATH TO THE ROOT OF THE XML DATA. YOU WILL NEED TO SET THIS VARIABLE
 BEGIN {
