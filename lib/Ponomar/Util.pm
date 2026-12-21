@@ -30,7 +30,8 @@ BEGIN {
     eval {
 	    $basepath = dist_dir('Ponomar') . '/';
     };
-    $basepath = DATAPATH if ($@);
+    #$basepath = DATAPATH if ($@);
+	$basepath = DATAPATH;
 }
 
 my %matinsGospels = (
