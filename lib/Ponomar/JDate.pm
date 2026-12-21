@@ -706,25 +706,30 @@ sub getSunriseSunset ($$$$;$$) {
 	my $d = $self->{_mnjday} - 2451545 + 0.5 - $lon / 360.0;
 	my ($tmp_rise_1, $tmp_set_1) = Ponomar::Sunrise::sun_rise_set($d, $lon, $lat, $altit, 15.04107);
 	
+	## Cap the refinement loops: for some dates and places they do not converge (GitHub issue #1).
+	## If the cap is reached, the last computed value is used.
+	my $max_iter = 20;
+
 	my $tmp_rise_2 = 9;
 	my $tmp_rise_3 = 0;
-	until ( Ponomar::Sunrise::equal($tmp_rise_2, $tmp_rise_3, 8) ) {
+	my $iter = 0;
+	until ( Ponomar::Sunrise::equal($tmp_rise_2, $tmp_rise_3, 8) || $iter++ >= $max_iter ) {
 		my $d_sunrise_1 = $d + $tmp_rise_1 / 24.0;
 		($tmp_rise_2, undef) = Ponomar::Sunrise::sun_rise_set($d_sunrise_1, $lon, $lat, $altit, 15.04107);
-		$tmp_rise_1 = $tmp_rise_3;
 		my $d_sunrise_2 = $d + $tmp_rise_2 / 24.0;
 		($tmp_rise_3, undef) = Ponomar::Sunrise::sun_rise_set($d_sunrise_2, $lon, $lat, $altit, 15.04107);
+		$tmp_rise_1 = $tmp_rise_3;
 	}
 	
 	my $tmp_set_2 = 9;
 	my $tmp_set_3 = 0;
-	
-	until ( Ponomar::Sunrise::equal($tmp_set_2, $tmp_set_3, 8) ) {
+	$iter = 0;
+	until ( Ponomar::Sunrise::equal($tmp_set_2, $tmp_set_3, 8) || $iter++ >= $max_iter ) {
 		my $d_sunset_1 = $d + $tmp_set_1 / 24.0;
 		(undef, $tmp_set_2) = Ponomar::Sunrise::sun_rise_set($d_sunset_1, $lon, $lat, $altit, 15.04107);
-		$tmp_set_1 = $tmp_set_3;
 		my $d_sunset_2 = $d + $tmp_set_2 / 24.0;
 		(undef, $tmp_set_3) = Ponomar::Sunrise::sun_rise_set($d_sunset_2, $lon, $lat, $altit, 15.04107);
+		$tmp_set_1 = $tmp_set_3;
 	}
 	
 	return Ponomar::Sunrise::convert_hour($tmp_rise_3, $tmp_set_3, $TZ, $isdst);
