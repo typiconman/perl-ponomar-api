@@ -28,19 +28,15 @@ $RADEG   = ( 180 / pi );
 $DEGRAD  = ( pi / 180 );
 my $INV360     = ( 1.0 / 360.0 );
 
-my $upper_limb = '1';
-
 sub sun_rise_set {
     my ($d, $lon, $lat,$altit) = @_;
     my $sidtime = revolution( GMST0($d) + 180.0 + $lon );
 
     my ( $sRA, $sdec ) = sun_RA_dec($d);
     my $tsouth  = 12.0 - rev180( $sidtime - $sRA ) / 15.0;
-    my $sradius = 0.2666 / $sRA;
-
-    if ($upper_limb) {
-        $altit -= $sradius;
-    }
+    # No correction for the Sun's apparent radius: the default altitude of
+    # -0.833 degrees already includes it, and the twilight altitudes refer to
+    # the center of the disk.
 
     # Compute the diurnal arc that the Sun traverses to reach 
     # the specified altitude altit: 
