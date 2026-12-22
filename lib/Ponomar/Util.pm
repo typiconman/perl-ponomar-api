@@ -627,10 +627,12 @@ sub getPassover {
 	my $a = (12 * $year + 12) % 19;
 	my $b = $year % 4;
 	my $Q = -1.904412361576 + 1.554241796621 * $a + 0.25 * $b - 0.003177794022 * $year;
-	my $j = (int($Q) + 3 * $year + 5 * $b + 2) % 7;
-	my $r = $Q - int($Q);
+	## $Q can be negative, so it must be rounded down with floor(), not truncated with int()
+	my $iQ = floor($Q);
+	my $j = ($iQ + 3 * $year + 5 * $b + 2) % 7;
+	my $r = $Q - $iQ;
 	
-	my $d = int($Q) + 22;
+	my $d = $iQ + 22;
 	if ($j == 2 || $j == 4 || $j == 6) {
 		$d++;
 	} elsif ($j == 1 && $a > 6 && $r >= 0.632870370) {
@@ -956,7 +958,7 @@ sub getDeltaT {
 	} elsif ($year < 2151) {
 		return -20 + 32 * (($y-1820)/100)**2 - 0.5628 * (2150 - $y);
 	} else {
-		return -20 + 32 * ($y-1820)/100  ** 2;
+		return -20 + 32 * (($y - 1820) / 100) ** 2;
 	}
 }
 
